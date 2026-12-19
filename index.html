@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Ten Metres</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game" data-state="title">
+  <canvas id="stage" role="img" aria-label="A walker on a jungle trail, drawn in layered hills and haze. Use the arrow keys."></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <canvas id="look" role="img" aria-label="Looking back at the route so far."></canvas>
+  <div id="tint" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div class="bar top" aria-hidden="true"></div>
+  <div class="bar bottom" aria-hidden="true"></div>
+
+  <div id="chapter" aria-live="polite"><span class="n"></span><span class="t"></span></div>
+  <div id="restline" aria-live="polite"><span class="n"></span><span class="t"></span><span class="l"></span></div>
+  <div id="altitude" aria-label="Altitude"></div>
+  <p id="caption" aria-live="polite"></p>
+
+  <aside id="find" aria-live="polite">
+    <p class="label">Found on the way</p>
+    <div class="sketch"></div>
+    <h2 class="name"></h2>
+    <p class="wisdom"></p>
+    <p class="reuse"></p>
+  </aside>
+
+  <div id="mark" aria-label="Powered by Ritulo">
+    <svg viewBox="0 0 32 32" width="16" height="16" aria-hidden="true"><g fill="none" stroke="#22211D" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 19.47C13.95 22.32 13.55 24.72 12.15 25.32" stroke-width="2.4"/><path d="M15.4 19.47 C23.42 22.14 30.13 14 29.07 5.8 C20.87 4.74 12.73 11.45 15.4 19.47 Z" fill="#FFBCD6" stroke-width="2.2"/><path d="M17.19 17.68 C20.51 15.07 23.48 12.1 25.8 9.07" stroke-width="1.8"/><path d="M12.15 25.32 C12.27 20.69 6.93 18.48 2.81 20.35 C3.56 24.82 8.38 28 12.15 25.32 Z" fill="#FFBCD6" stroke-width="2.2"/></g></svg>
+    <span>Ritulo</span>
+  </div>
+
+  <div id="chrome" class="idle">
+    <div class="pad" role="group" aria-label="Arrow pad">
+      <button type="button" data-key="ArrowUp" aria-label="Rise in the river, or look back on land">&#9650;</button>
+      <button type="button" data-key="ArrowLeft" aria-label="Stop to watch">&#9664;</button>
+      <button type="button" data-key="ArrowDown" aria-label="Dive in the river">&#9660;</button>
+      <button type="button" data-key="ArrowRight" aria-label="Walk faster">&#9654;</button>
+      <button type="button" data-key="Space" class="wide" aria-label="Pause">Pause</button>
+    </div>
+    <div class="sound" role="group" aria-label="Sound">
+      <button type="button" id="mute" aria-pressed="false">Sound on</button>
+      <label>Volume <input type="range" id="volume" min="0" max="1" step="0.05" value="0.7"></label>
+    </div>
+  </div>
+
+  <section id="title" aria-labelledby="game-title">
+    <div class="inner">
+      <h1 id="game-title">Next Ten Metres</h1>
+      <p class="sub">A calm walk through the jungle, up to a lake in the ice.</p>
+      <p class="powered"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><g fill="none" stroke="#22211D" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 19.47C13.95 22.32 13.55 24.72 12.15 25.32" stroke-width="2.4"/><path d="M15.4 19.47 C23.42 22.14 30.13 14 29.07 5.8 C20.87 4.74 12.73 11.45 15.4 19.47 Z" fill="#FFBCD6" stroke-width="2.2"/><path d="M17.19 17.68 C20.51 15.07 23.48 12.1 25.8 9.07" stroke-width="1.8"/><path d="M12.15 25.32 C12.27 20.69 6.93 18.48 2.81 20.35 C3.56 24.82 8.38 28 12.15 25.32 Z" fill="#FFBCD6" stroke-width="2.2"/></g></svg> powered by Ritulo</p>
+      <div class="looks" role="group" aria-label="Art direction"></div>
+      <button type="button" id="begin" class="begin">Begin</button>
+      <p class="keys"><kbd>&rarr;</kbd> hurry &nbsp; <kbd>&larr;</kbd> stop to watch &nbsp; <kbd>&darr;</kbd> dive &nbsp; <kbd>&uarr;</kbd> rise, or look back on land &nbsp; <kbd>Space</kbd> pause &nbsp; <kbd>M</kbd> sound</p>
+      <p class="fine" id="resume-note"></p>
+    </div>
+  </section>
+
+  <section id="pause" aria-label="Paused" hidden>
+    <p>Paused</p><p class="fine">Space to walk on</p>
+  </section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/config.js"></script>
+<script src="js/world.js"></script>
+<script src="js/walker.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/lives.js"></script>
+<script src="js/rest.js"></script>
+<script src="js/save.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/models.js"></script>
+<script src="js/props.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/look.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
