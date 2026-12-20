@@ -174,11 +174,11 @@
   function viewModel(alpha, dt) {
     var w = S.walker, wea = S.weather, ph = S.rest ? T.rest.phase(S.rest) : null, cam = S.cam, pc = S.prevCam || cam;
     var wx = U.lerp(S.prevWalker.x, w.x, alpha), wy = feetY(w);
-    var chA = U.smooth(0.3, 1.1, S.chapterT) * (1 - U.smooth(3.4, 4.4, S.chapterT));
-    var ch = C.CHAPTERS[S.chapter];
+    var ch = C.CHAPTERS[S.chapter], chEnd = ch.id === 'climb' ? climbIntro.lineTime : 4.4;
+    var chA = U.smooth(0.3, 1.1, S.chapterT) * (1 - U.smooth(chEnd - 1, chEnd, S.chapterT));
     var climbLine = '';
     if (ch.id === 'climb') {
-      chA = S.chapterT < climbIntro.lineTime && !S.rest ? 1 : 0;
+      if (S.rest) chA = 0;
       if (S.started && chA) climbLine = 'No summit from here. Each rest gives him something for the next.';
     }
     if (!S.started) chA = 0;
@@ -200,7 +200,7 @@
       ui: {
         reduced: reduced, bars: bars,
         chapter: { n: ch.n, name: ch.name, a: chA, line: climbLine },
-        autoLook: S.autoLook > 0,
+        autoLook: S.autoLook > 0 && !S.paused,
         restline: { n: S.restCp ? 'Checkpoint ' + S.restCp.n : '', name: S.restCp ? S.restCp.name : '', line: S.restCp ? S.restCp.line : '', a: ph ? ph.line : 0 },
         altitude: (w.maxX >= C.CLIMB_X ? 'Day ' + world.day(w.maxX) + ' \u00b7 ' : '') + world.altitude(w.maxX).toLocaleString('en-US') + ' m',
         caption: { text: capText, a: capAlpha },
@@ -292,7 +292,7 @@
   function toggleMute() { S.muted = !S.muted; T.audio.setMuted(S.muted); T.ui.setSound(S.muted, S.volume); saveNow(); }
   window.addEventListener('keydown', function (e) {
     if (why.open) return;
-    if (S.autoLook > 0) { e.preventDefault(); dismissAutoLook(); return; }
+    if (S.autoLook > 0 && !S.paused) { e.preventDefault(); if (!e.repeat) dismissAutoLook(); return; }
     var code = e.code;
     if (HANDLED[code] || code === 'Enter') {
       if (!S.started && (code === 'Space' || code === 'Enter') && e.target.closest('button')) return;
