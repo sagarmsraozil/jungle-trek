@@ -26,6 +26,7 @@
     CLIMB_X: 28000,          // where the lake ends and the climb with no summit begins
     ALT_AT_CLIMB: 4600,      // metres at the first step of the climb
     ALT_PER_PX: 0.03,        // metres gained per px on the climb
+    CLIMB_INTRO: { lineTime: 6.8, lookDelay: 7, lookTime: 9 },
     CAMP_GAP: 3000,          // px between camps; about a minute of walking at his pace
     DAY_HALF: 2000,          // px of day, then px of night; a full day is twice this
     ROPE_MAX: 5              // strangers shown on the rope
@@ -52,25 +53,25 @@
     { id: 'tea', n: 3, x: 13300, name: 'Tea house in the rain', line: 'A small house, a kettle and the rain.',
       find: 'A shared cup', wisdom: 'Carry someone\u2019s load a little way, and you both arrive.', reuse: null, sketch: 'cup' },
     { id: 'cairn', n: 4, x: 23200, name: 'Cairn field', line: 'Every stone here was set by someone he will never meet.',
-      find: 'A trail marker', wisdom: 'Leave the trail clearer than you found it.', reuse: 'He sets the river stone on a cairn.', sketch: 'marker' },
+      find: 'A trail marker', wisdom: 'Leave the trail clearer than you found it.', reuse: 'He sets the river stone on a cairn.', reuseFrom: ['stone'], sketch: 'marker' },
     { id: 'lake', n: 5, x: 27200, name: 'Glacier lake', line: 'A checkpoint. Not the end.',
-      find: 'His reflection', wisdom: 'Look back. Every step behind is a lesson for the next one.', reuse: 'He plants the banyan seed.', sketch: 'reflection' }
+      find: 'His reflection', wisdom: 'Look back. Every step behind is a lesson for the next one.', reuse: 'He plants the banyan seed.', reuseFrom: ['seed'], sketch: 'reflection' }
   ];
 
   // The rest places of the climb. Camp 6 to 11 are these in order; from camp 12 the pool repeats with numbered names.
   C.CAMP_POOL = [
     { id: 'bivouac', name: 'Starlight bivouac', line: 'A tent, a small fire and more stars than he had names for.',
-      find: 'A lantern', wisdom: 'Rest is part of the climb.', reuse: 'Tea again, from the tea house cup.', sketch: 'lantern' },
+      find: 'A lantern', wisdom: 'Rest is part of the climb.', reuse: 'Tea again, from the tea house cup.', reuseFrom: ['cup'], sketch: 'lantern' },
     { id: 'ledge', name: 'Cloud-sea ledge', line: 'The clouds lay below him like a sea that had gone quiet.',
-      find: 'A feather', wisdom: 'The higher he climbs, the quieter he gets.', reuse: 'He puts the lantern out at dawn.', sketch: 'feather' },
+      find: 'A feather', wisdom: 'The higher he climbs, the quieter he gets.', reuse: 'He puts the lantern out at dawn.', reuseFrom: ['lantern'], sketch: 'feather' },
     { id: 'ladder', name: 'Ladder over the ice', line: 'Someone had tied this ladder here long before him.',
-      find: 'A spare rung', wisdom: 'Use what others built. Build for the ones after you.', reuse: 'His trail markers on the ice.', sketch: 'rung' },
+      find: 'A spare rung', wisdom: 'Use what others built. Build for the ones after you.', reuse: 'His trail markers on the ice.', reuseFrom: ['marker'], sketch: 'rung' },
     { id: 'bench', name: 'Bench facing the next peak', line: 'A plain bench, pointed at the next peak.',
       find: 'A pencil stub', wisdom: 'There is always a next peak. That is the good news.', reuse: null, sketch: 'pencil' },
     { id: 'hut', name: 'Herder\u2019s hut', line: 'A herder\u2019s hut, smoke at the roof and a gate left open.',
-      find: 'A borrowed map', wisdom: 'Ask for directions. Then give them.', reuse: 'He draws the trail markers onto the map.', sketch: 'map' },
+      find: 'A borrowed map', wisdom: 'Ask for directions. Then give them.', reuse: 'He draws the trail markers onto the map.', reuseFrom: ['marker'], sketch: 'map' },
     { id: 'icecave', name: 'Ice cave of names', line: 'Names scratched into blue ice, none of them famous.',
-      find: 'A journal', wisdom: 'Write down what you learned. Someone will need it.', reuse: 'Every find so far, in one journal.', sketch: 'journal' }
+      find: 'A journal', wisdom: 'Write down what you learned. Someone will need it.', reuse: 'Every find so far, in one journal.', reuseFrom: ['reflection', 'map'], sketch: 'journal' }
   ];
 
   // Checkpoint n as data. Camps cost one pool entry; nothing else is stored per camp.

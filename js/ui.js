@@ -31,13 +31,14 @@
     el.game = $('#game'); el.top = $('.bar.top'); el.bottom = $('.bar.bottom'); el.chapter = $('#chapter'); el.restline = $('#restline');
     el.alt = $('#altitude'); el.caption = $('#caption'); el.find = $('#find'); el.tint = $('#tint'); el.flash = $('#flash');
     el.title = $('#title'); el.pause = $('#pause'); el.chrome = $('#chrome'); el.mute = $('#mute'); el.vol = $('#volume');
-    el.begin = $('#begin'); el.looks = $('.looks'); el.note = $('#resume-note');
+    el.autoLookEnd = $('#end-auto-look'); el.begin = $('#begin'); el.looks = $('.looks'); el.note = $('#resume-note');
 
     Object.keys(C.STYLES).forEach(function (id) {
       var b = document.createElement('button'); b.type = 'button'; b.dataset.style = id; b.textContent = C.STYLES[id].name; b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', function (e) { e.stopPropagation(); h.onStyle(id); });
       el.looks.appendChild(b);
     });
+    el.autoLookEnd.addEventListener('click', h.onDismissLook);
     el.begin.addEventListener('click', function () { h.onBegin(); });
     el.mute.addEventListener('click', function () { h.onMute(); });
     el.vol.addEventListener('input', function () { h.onVolume(parseFloat(el.vol.value)); });
@@ -55,10 +56,11 @@
   }
 
   function setLooks(id) {
+    el.game.dataset.style = id;
     Array.prototype.forEach.call(el.looks.children, function (b) { b.setAttribute('aria-pressed', b.dataset.style === id ? 'true' : 'false'); });
   }
   function setSound(muted, vol) { el.mute.textContent = muted ? 'Sound off' : 'Sound on'; el.mute.setAttribute('aria-pressed', muted ? 'true' : 'false'); el.vol.value = vol; }
-  function hideTitle() { el.title.classList.add('gone'); el.game.dataset.state = 'play'; }
+  function hideTitle() { el.title.inert = true; el.title.classList.add('gone'); el.game.dataset.state = 'play'; }
   function setResumeNote(t, label) { el.note.textContent = t || ''; el.begin.textContent = label || 'Begin'; }
   function wakeChrome() { el.chrome.classList.remove('idle'); clearTimeout(idleTimer); idleTimer = setTimeout(function () { el.chrome.classList.add('idle'); }, 3500); }
 
@@ -70,7 +72,10 @@
     set(el.bottom, 'bot', 'transform', 'translateY(' + (100 - bars * 100).toFixed(1) + '%)');
 
     var ch = vm.chapter; text(el.chapter.children[0], 'chn', ch.n ? 'Chapter ' + ch.n : ''); text(el.chapter.children[1], 'cht', ch.name);
+    text(el.chapter.children[2], 'climb-line', ch.line);
+    el.chapter.classList.toggle('climb', !!ch.line);
     set(el.chapter, 'ch', 'opacity', cut(ch.a).toFixed(3));
+    el.autoLookEnd.hidden = !vm.autoLook;
     var rl = vm.restline; text(el.restline.children[0], 'rln', rl.n); text(el.restline.children[1], 'rlt', rl.name); text(el.restline.children[2], 'rll', rl.line);
     set(el.restline, 'rl', 'opacity', cut(rl.a).toFixed(3));
 

@@ -13,6 +13,8 @@
   var saved = store ? T.save.load(store) : T.save.sanitize(null);
 
   var canvas = document.getElementById('stage');
+  var why = document.getElementById('why');
+  var climbIntro = C.CLIMB_INTRO;
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var reduced = mq.matches;
   if (mq.addEventListener) mq.addEventListener('change', function (e) { reduced = e.matches; });
@@ -24,6 +26,7 @@
     finds: saved.finds.slice(), medalSunk: saved.medalSunk, style: saved.style, volume: saved.volume, muted: saved.muted,
     phase: 0, swimPhase: 0, lean: 0, sit: 0, underA: 0,
     chapter: world.chapterAt(startX), chapterT: 99,
+    seenClimbLook: saved.seenClimbLook, autoLook: 0,
     cam: { x: 0, y: 0, d: 30, lookDX: 0, lookDY: 0.75 }, prevCam: null, prevWalker: { x: startX, y: 0 },
     caption: { text: '', t: 99, len: 4 }, medal: { sinking: false, x: 0, y: 0 }, riverUnlocked: saved.medalSunk ? 1 : 0,
     pendingSlip: 0, keys: {}, saveT: 0, slips: 0, frames: 0, dpr: 1, night: world.night(startX), look: 0, padLook: false, nextCp: 1, hintLook: false
@@ -59,8 +62,20 @@
   function saveNow() {
     if (!store) return;
     var w = S.walker;
-    T.save.save(store, { x: S.rest ? S.restCp.x : (w.x), maxX: w.maxX, finds: S.finds, medalSunk: S.medalSunk, style: S.style, volume: S.volume, muted: S.muted });
+    T.save.save(store, { x: S.rest ? S.restCp.x : (w.x), maxX: w.maxX, finds: S.finds, medalSunk: S.medalSunk, seenClimbLook: S.seenClimbLook, style: S.style, volume: S.volume, muted: S.muted });
   }
+
+  function updateAutoLook(dt) {
+    S.autoLook = Math.max(0, S.autoLook - dt);
+    if (!S.seenClimbLook && C.CHAPTERS[S.chapter].id === 'climb' &&
+        S.chapterT >= climbIntro.lookDelay && !resting()) {
+      S.autoLook = climbIntro.lookTime;
+      S.seenClimbLook = true;
+      S.padLook = false;
+      saveNow();
+    }
+  }
+  function dismissAutoLook() { S.autoLook = 0; S.keys = {}; }
 
   // ---- the update step ----------------------------------------------------------------------------
   function step(dt) {
@@ -85,11 +100,12 @@
     var inWater = world.isWater(w.x);
     // On land the up arrow is the look-back: he stops, the camera rises and the whole route shows below him.
     if (!canLook()) S.padLook = false;
-    var wantLook = (keys.ArrowUp || S.padLook) && canLook() ? 1 : 0;
+    updateAutoLook(dt);
+    var wantLook = S.autoLook > 0 || ((keys.ArrowUp || S.padLook) && canLook()) ? 1 : 0;
     S.look += (wantLook - S.look) * (reduced ? 1 : 1 - Math.exp(-dt * 2.6));
     var looking = S.look > 0.15 && wantLook;
     var pause = T.lives.update(S.lives, w, dt, resting() || inWater || w.mode === 'slip');
-    var env = { weather: wea.speedFactor() * (1 - 0.12 * wea.gustLevel), resting: resting(), standStill: pause || looking };
+    var env = { weather: wea.speedFactor() * (1 - 0.12 * wea.gustLevel), resting: resting(), standStill: pause || looking || S.autoLook > 0 };
     W.step(w, inp, env, dt);
 
     w.events.forEach(function (e) {
@@ -159,9 +175,14 @@
     var w = S.walker, wea = S.weather, ph = S.rest ? T.rest.phase(S.rest) : null, cam = S.cam, pc = S.prevCam || cam;
     var wx = U.lerp(S.prevWalker.x, w.x, alpha), wy = feetY(w);
     var chA = U.smooth(0.3, 1.1, S.chapterT) * (1 - U.smooth(3.4, 4.4, S.chapterT));
+    var ch = C.CHAPTERS[S.chapter];
+    var climbLine = '';
+    if (ch.id === 'climb') {
+      chA = S.chapterT < climbIntro.lineTime && !S.rest ? 1 : 0;
+      if (S.started && chA) climbLine = 'No summit from here. Each rest gives him something for the next.';
+    }
     if (!S.started) chA = 0;
     var bars = Math.max(ph ? ph.bars : 0, chA * 0.9);
-    var ch = C.CHAPTERS[S.chapter];
     var capA = S.caption.t < S.caption.len ? U.smooth(0, 0.5, S.caption.t) * (1 - U.smooth(S.caption.len - 0.8, S.caption.len, S.caption.t)) : 0;
     var site = S.lives.shown >= 0 ? C.lifeAt(S.lives.shown) : null;
     var capText = capA > 0.01 ? S.caption.text : (site && S.lives.alpha > 0.05 ? site.text : '');
@@ -178,7 +199,8 @@
       },
       ui: {
         reduced: reduced, bars: bars,
-        chapter: { n: ch ? ch.n : '', name: ch ? ch.name : '', a: chA },
+        chapter: { n: ch.n, name: ch.name, a: chA, line: climbLine },
+        autoLook: S.autoLook > 0,
         restline: { n: S.restCp ? 'Checkpoint ' + S.restCp.n : '', name: S.restCp ? S.restCp.name : '', line: S.restCp ? S.restCp.line : '', a: ph ? ph.line : 0 },
         altitude: (w.maxX >= C.CLIMB_X ? 'Day ' + world.day(w.maxX) + ' \u00b7 ' : '') + world.altitude(w.maxX).toLocaleString('en-US') + ' m',
         caption: { text: capText, a: capAlpha },
@@ -269,22 +291,29 @@
   function togglePause() { S.paused = !S.paused; T.audio.pause(S.paused); }
   function toggleMute() { S.muted = !S.muted; T.audio.setMuted(S.muted); T.ui.setSound(S.muted, S.volume); saveNow(); }
   window.addEventListener('keydown', function (e) {
-    var code = e.code === 'Enter' ? 'Enter' : e.code;
+    if (why.open) return;
+    if (S.autoLook > 0) { e.preventDefault(); dismissAutoLook(); return; }
+    var code = e.code;
     if (HANDLED[code] || code === 'Enter') {
-      // Before the game starts, Space and Enter belong to the focused title button.
-      if (!S.started && e.target && e.target.tagName === 'BUTTON' && (code === 'Space' || code === 'Enter')) return;
+      if (!S.started && (code === 'Space' || code === 'Enter') && e.target.closest('button')) return;
+      if (code === 'Enter' && e.target.closest('a')) return;
       e.preventDefault(); if (e.repeat) return; key(code, true);
     }
   });
-  window.addEventListener('keyup', function (e) { if (HANDLED[e.code] && S.started) { e.preventDefault(); key(e.code, false); } });
+  window.addEventListener('keyup', function (e) {
+    if (!S.keys[e.code]) return;
+    if (why.open) { delete S.keys[e.code]; return; }
+    e.preventDefault(); key(e.code, false);
+  });
   window.addEventListener('blur', function () { S.keys = {}; });
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', function () { if (document.hidden) { saveNow(); if (S.started && !S.paused) { S.paused = true; T.audio.pause(true); } } });
-  document.getElementById('title').addEventListener('click', function (e) { if (!e.target.closest('.looks')) begin(); });
+  document.getElementById('title').addEventListener('click', function (e) { if (!e.target.closest('button, a')) begin(); });
 
   T.look.init();
   T.ui.init({
     onBegin: begin,
+    onDismissLook: dismissAutoLook,
     onStyle: function (id) { buildScene(id); T.ui.setLooks(id); saveNow(); },
     onMute: toggleMute,
     onVolume: function (v) { S.volume = v; T.audio.setVolume(v); saveNow(); },
