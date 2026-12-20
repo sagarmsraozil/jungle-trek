@@ -3,7 +3,7 @@
   var T = (globalThis.Trek = globalThis.Trek || {});
   var C = T.C || require('./config.js');
 
-  var DEFAULTS = { v: 1, x: 0, maxX: 0, finds: [], medalSunk: false, style: C.DEFAULT_STYLE, volume: 0.7, muted: false };
+  var DEFAULTS = { v: 1, x: 0, maxX: 0, finds: [], medalSunk: false, seenClimbLook: false, style: C.DEFAULT_STYLE, volume: 0.7, muted: false };
 
   function sanitize(raw) {
     var o = {}, k;
@@ -20,6 +20,7 @@
       }
     }
     if (raw.medalSunk === true) o.medalSunk = true;
+    if (raw.seenClimbLook === true) o.seenClimbLook = true;
     if (C.STYLE_IDS.indexOf(raw.style) >= 0) o.style = raw.style;
     if (typeof raw.volume === 'number' && isFinite(raw.volume)) o.volume = Math.max(0, Math.min(1, raw.volume));
     if (raw.muted === true) o.muted = true;

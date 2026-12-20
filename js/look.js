@@ -11,6 +11,35 @@
     for (var i = 1; i <= n; i++) { var cp = C.checkpoint(i); out.push({ n: i, id: cp.id, name: cp.name, x: cp.x }); }
     return out;
   }
+  function reuseThreads(list, finds) {
+    var collected = new Set(finds), latest = Object.create(null), threads = [];
+    list.forEach(function (post) {
+      var cp = C.checkpoint(post.n);
+      if (!collected.has(cp.id)) return;
+      (cp.reuseFrom || []).forEach(function (kind) {
+        if (latest[kind]) threads.push({ from: latest[kind], to: post });
+      });
+      latest[cp.sketch] = post;
+    });
+    return threads;
+  }
+
+  function drawThreads(threads, px, lightY, ceiling) {
+    if (!threads.length) return;
+    var newest = threads[threads.length - 1].to.n;
+    g.save();
+    g.strokeStyle = C.RITULO.pink;
+    g.lineCap = 'round';
+    threads.forEach(function (edge) {
+      var x0 = px(edge.from.x), x1 = px(edge.to.x), y0 = lightY(edge.from.x), y1 = lightY(edge.to.x);
+      var arch = Math.max(ceiling, Math.min(y0, y1) - Math.min(58, 12 + (x1 - x0) * 0.12));
+      g.globalAlpha = edge.to.n === newest ? 1 : 0.57;
+      g.lineWidth = edge.to.n === newest ? 2.2 : 1.35;
+      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, arch, x1, y1); g.stroke();
+    });
+    g.restore();
+  }
+
   var cv = null, g = null, W = 0, H = 0, dpr = 1, lastCount = -1, page = 0, pageCount = 1;
   function pageBy(delta) { page = Math.max(0, Math.min(pageCount - 1, page + delta)); }
   function init() {
@@ -28,12 +57,14 @@
     if (!cv) return;
     var a = v.reduced ? (v.a >= 0.5 ? 1 : 0) : v.a;
     cv.style.opacity = a.toFixed(3);
+    cv.setAttribute('aria-hidden', a < 0.01 ? 'true' : 'false');
     if (a < 0.01) return;
     if (cv.clientWidth !== W || cv.clientHeight !== H) size();
     var list = posts(v.maxX);
-    if (list.length !== lastCount) { lastCount = list.length; cv.setAttribute('aria-label', 'Looking back. Checkpoints so far: ' + list.map(function (p) { return p.name; }).join(', ') + '.'); }
+    if (list.length !== lastCount) { lastCount = list.length; cv.setAttribute('aria-label', 'Looking back. Checkpoints so far: ' + list.map(function (p) { return p.name; }).join(', ') + '. Pink threads connect finds to later rests that reuse them.'); }
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var threads = reuseThreads(list, v.finds);
     var padL = W * 0.06, padR = W * 0.06;
     // Everything is laid out above the arrow pad, measured where it really sits, so no post, number or name is ever
     // covered by it: the status line, then the names, then the route with its numbers beneath the trail.
@@ -41,6 +72,7 @@
     if (padEl) padTop = padEl.getBoundingClientRect().top - cv.getBoundingClientRect().top;
     var areaBottom = Math.max(60, Math.min(H - 6, padTop - 6)), statusH = 20;
     var routeShare = Math.max(32, Math.min(90, (areaBottom - statusH) * 0.4));
+    var threadRoom = threads.length ? Math.max(0, Math.min(14, areaBottom - routeShare - statusH - 24)) : 0;
     var postHeight = routeShare >= 60 ? 15 : 6, bottom = areaBottom - 16, top = bottom - (routeShare - 16 - postHeight);
     var X = Math.max(v.maxX, v.x, 1000) + 400;
     function px(x) { return padL + (W - padL - padR) * x / X; }
@@ -49,7 +81,7 @@
     for (i = 0; i <= N; i++) { var h = world.surface(X * i / N); hs.push(h); if (h < lo) lo = h; if (h > hi) hi = h; }
     function py(h) { return bottom - (bottom - top) * (h - lo) / Math.max(1, hi - lo); }
     var night = v.night;
-    g.fillStyle = 'rgba(20,14,37,' + (0.38 + 0.2 * night) + ')'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(20,14,37,' + (0.79 + 0.1 * night) + ')'; g.fillRect(0, 0, W, H);
     g.beginPath(); g.moveTo(px(0), bottom + 18);
     for (i = 0; i <= N; i++) g.lineTo(px(X * i / N), py(hs[i]));
     g.lineTo(px(X), bottom + 18); g.closePath();
@@ -60,7 +92,7 @@
 
     g.font = '12px "Iowan Old Style", Palatino, Georgia, serif';
     var angle = -Math.PI / 18, maxWidth = 0, labelLeft = 12;
-    var nameTop = statusH, nameBottom = top - postHeight - 4;
+    var nameTop = statusH, nameBottom = top - postHeight - 6 - threadRoom;
     list.forEach(function (p) { maxWidth = Math.max(maxWidth, g.measureText(p.n + '. ' + p.name).width); });
     maxWidth = Math.min(maxWidth, Math.max(1, W - labelLeft - 12) / Math.cos(angle));
     var rowHeight = Math.max(18, maxWidth * Math.sin(-angle) + 16);
@@ -76,6 +108,7 @@
     var pageSize = columns * rows;
     pageCount = Math.max(1, Math.ceil(list.length / pageSize));
     page = Math.min(page, pageCount - 1);
+    drawThreads(threads, px, function (x) { return py(world.surface(x)) - postHeight - 2; }, nameBottom);
     // Posts remain visible while the name pages change.
     list.forEach(function (p) {
       var x = px(p.x), y = py(world.surface(p.x));
@@ -88,6 +121,7 @@
       if (p.id === 'lake' && v.sprout > 0.01) sprout(x + 7, y, v.sprout);
     });
 
+    var lastNumberEnd = -Infinity;
     list.slice(page * pageSize, (page + 1) * pageSize).forEach(function (p, i) {
       var label = p.n + '. ' + p.name;
       var width = Math.min(g.measureText(label).width, maxWidth);
@@ -95,7 +129,11 @@
       g.save(); g.translate(x, y); g.rotate(angle); g.textAlign = 'left';
       g.fillStyle = 'rgba(252,250,244,0.95)'; g.fillText(label, 0, 0, width); g.restore();
       var postX = px(p.x), postY = py(world.surface(p.x));
-      g.fillStyle = '#fff1c8'; g.textAlign = 'center'; g.fillText(String(p.n), postX, postY + 13);
+      var numberHalf = g.measureText(String(p.n)).width / 2;
+      if (postX - numberHalf >= lastNumberEnd + 2) {
+        g.fillStyle = '#fff1c8'; g.textAlign = 'center'; g.fillText(String(p.n), postX, postY + 13);
+        lastNumberEnd = postX + numberHalf;
+      }
     });
 
     // he is the bright ring, and the rope team trails behind him
@@ -121,6 +159,6 @@
     });
   }
 
-  T.look = { init: init, draw: draw, posts: posts, pageBy: pageBy };
+  T.look = { init: init, draw: draw, posts: posts, reuseThreads: reuseThreads, pageBy: pageBy };
   if (typeof module === 'object' && module.exports) module.exports = T.look;
 })();

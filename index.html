@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Next Ten Metres</title>
+<meta property="og:title" content="Next Ten Metres">
+<meta property="og:description" content="A calm walk with no summit. Ritulo will keep going, to help you reach yours.">
+<meta property="og:image" content="https://sagarmsraozil.github.io/jungle-trek/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A walker in snowy hills. Next Ten Metres. A calm walk with no summit. Ritulo will keep going, to help you reach yours.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,7 +23,7 @@
   <div class="bar top" aria-hidden="true"></div>
   <div class="bar bottom" aria-hidden="true"></div>
 
-  <div id="chapter" aria-live="polite"><span class="n"></span><span class="t"></span></div>
+  <div id="chapter" aria-live="polite"><span class="n"></span><span class="t"></span><span class="climb-line"></span></div>
   <div id="restline" aria-live="polite"><span class="n"></span><span class="t"></span><span class="l"></span></div>
   <div id="altitude" aria-label="Altitude"></div>
   <p id="caption" aria-live="polite"></p>
@@ -29,10 +36,10 @@
     <p class="reuse"></p>
   </aside>
 
-  <div id="mark" aria-label="Powered by Ritulo">
+  <a id="mark" href="https://ritulo.com" target="_blank" rel="noopener" aria-label="Powered by Ritulo, opens ritulo.com in a new tab">
     <svg viewBox="0 0 32 32" width="16" height="16" aria-hidden="true"><g fill="none" stroke="#22211D" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 19.47C13.95 22.32 13.55 24.72 12.15 25.32" stroke-width="2.4"/><path d="M15.4 19.47 C23.42 22.14 30.13 14 29.07 5.8 C20.87 4.74 12.73 11.45 15.4 19.47 Z" fill="#FFBCD6" stroke-width="2.2"/><path d="M17.19 17.68 C20.51 15.07 23.48 12.1 25.8 9.07" stroke-width="1.8"/><path d="M12.15 25.32 C12.27 20.69 6.93 18.48 2.81 20.35 C3.56 24.82 8.38 28 12.15 25.32 Z" fill="#FFBCD6" stroke-width="2.2"/></g></svg>
     <span>Ritulo</span>
-  </div>
+  </a>
 
   <div id="chrome" class="idle">
     <div class="pad" role="group" aria-label="Arrow pad">
@@ -44,12 +51,21 @@
     </div>
     <div class="sound" role="group" aria-label="Sound">
       <button type="button" id="mute" aria-pressed="false">Sound on</button>
-      <label>Volume <input type="range" id="volume" min="0" max="1" step="0.05" value="0.7"></label>
+      <label><span>Volume</span> <input type="range" id="volume" min="0" max="1" step="0.05" value="0.7"></label>
     </div>
   </div>
 
   <section id="title" aria-labelledby="game-title">
     <div class="inner">
+      <button type="button" id="title-banner" data-open-why aria-haspopup="dialog">
+        <svg class="flags" viewBox="0 0 720 62" aria-hidden="true" preserveAspectRatio="none">
+          <path d="M0 1Q360 113 720 1" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path fill="#f6cb82" d="M24 9l15 4-3 17-11-3zm650 4 15-4-2 18-11 3z"/>
+          <path fill="#847199" d="M53 16l15 4-2 17-11-3zm592 4 15-4-2 18-11 3z"/>
+          <path fill="#ffbcd6" d="M82 23l15 3-2 17-11-2zm535 3 15-3-2 18-11 2z"/>
+        </svg>
+        <span class="cloth"><span>This walk has no summit.</span><em><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><g fill="none" stroke="#22211D" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 19.47C13.95 22.32 13.55 24.72 12.15 25.32" stroke-width="2.4"/><path d="M15.4 19.47 C23.42 22.14 30.13 14 29.07 5.8 C20.87 4.74 12.73 11.45 15.4 19.47 Z" fill="#FFBCD6" stroke-width="2.2"/><path d="M17.19 17.68 C20.51 15.07 23.48 12.1 25.8 9.07" stroke-width="1.8"/><path d="M12.15 25.32 C12.27 20.69 6.93 18.48 2.81 20.35 C3.56 24.82 8.38 28 12.15 25.32 Z" fill="#FFBCD6" stroke-width="2.2"/></g></svg> Ritulo will keep going, to help you reach yours.</em></span>
+      </button>
       <h1 id="game-title">Next Ten Metres</h1>
       <p class="sub">A calm walk through the jungle, up to a lake in the ice.</p>
       <p class="powered"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><g fill="none" stroke="#22211D" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 19.47C13.95 22.32 13.55 24.72 12.15 25.32" stroke-width="2.4"/><path d="M15.4 19.47 C23.42 22.14 30.13 14 29.07 5.8 C20.87 4.74 12.73 11.45 15.4 19.47 Z" fill="#FFBCD6" stroke-width="2.2"/><path d="M17.19 17.68 C20.51 15.07 23.48 12.1 25.8 9.07" stroke-width="1.8"/><path d="M12.15 25.32 C12.27 20.69 6.93 18.48 2.81 20.35 C3.56 24.82 8.38 28 12.15 25.32 Z" fill="#FFBCD6" stroke-width="2.2"/></g></svg> powered by Ritulo</p>
@@ -57,12 +73,37 @@
       <button type="button" id="begin" class="begin">Begin</button>
       <p class="keys"><kbd>&rarr;</kbd> hurry &nbsp; <kbd>&larr;</kbd> stop to watch &nbsp; <kbd>&darr;</kbd> dive &nbsp; <kbd>&uarr;</kbd> rise, or look back on land &nbsp; <kbd>Space</kbd> pause &nbsp; <kbd>M</kbd> sound</p>
       <p class="fine" id="resume-note"></p>
+      <a class="why-link" id="title-why" href="#why" data-open-why aria-haspopup="dialog">Why the walk has no end</a>
     </div>
   </section>
 
   <section id="pause" aria-label="Paused" hidden>
     <p>Paused</p><p class="fine">Space to walk on</p>
+    <a class="why-link" href="#why" data-open-why aria-haspopup="dialog">Why the walk has no end</a>
   </section>
+  <button type="button" id="end-auto-look" aria-label="Close the look-back" hidden></button>
+  <dialog id="why" aria-labelledby="why-title">
+    <h2 id="why-title">Why the walk has no end</h2>
+    <p class="why-count">Step 1 of 3</p>
+    <section class="why-step">
+      <h3 tabindex="-1">He reached the lake. The walk went on.</h3>
+      <p>The lake is a checkpoint, not the end. We never drew a summit.</p>
+    </section>
+    <section class="why-step" hidden>
+      <h3 tabindex="-1">Each rest gives him something for the next climb.</h3>
+      <p>In a storm he slips, gets up and walks on. He plants a seed from the first banyan beside the lake. The cup from the tea house holds tea again at the first camp.</p>
+    </section>
+    <section class="why-step" hidden>
+      <h3 tabindex="-1">Ritulo will keep going too.</h3>
+      <p>Hurdles will come, and we will keep moving. What we learn at each step will make the next one better, to help you reach your own summit.</p>
+      <a href="https://ritulo.com" target="_blank" rel="noopener">ritulo.com <span class="why-new-tab">(opens in a new tab)</span></a>
+    </section>
+    <footer>
+      <button type="button" data-step="-1" disabled>Previous</button>
+      <button type="button" data-step="1">Next</button>
+      <form method="dialog"><button type="submit">Walk on</button></form>
+    </footer>
+  </dialog>
 </main>
 <script src="vendor/three.min.js"></script>
 <script src="js/util.js"></script>
@@ -80,6 +121,7 @@
 <script src="js/audio.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/look.js"></script>
+<script src="js/why.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
